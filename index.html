@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>я старался</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        /* Контейнер снежинок */
+        #snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .snowflake {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            filter: blur(0.5px);
+        }
+        
+        /* Контейнер контента */
+        .content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 20px;
+            max-width: 800px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            color: #fff;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            color: #c0e0ff;
+        }
+        
+        /* Контейнер подарка */
+        .gift-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .gift-container:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Коробка подарка */
+        .gift-box {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #ff3366, #ff6699);
+            border-radius: 10px;
+            top: 50px;
+            left: 50px;
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+        
+        /* Лента подарка */
+        .ribbon {
+            position: absolute;
+            width: 220px;
+            height: 40px;
+            background: linear-gradient(to right, #ffcc00, #ffff66);
+            top: 120px;
+            left: 40px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.4);
+        }
+        
+        /* Крышка подарка */
+        .lid {
+            position: absolute;
+            width: 220px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff0066, #ff3399);
+            border-radius: 10px 10px 0 0;
+            top: 30px;
+            left: 40px;
+            z-index: 2;
+            transition: transform 1s ease;
+            transform-origin: bottom center;
+            box-shadow: 0 5px 20px rgba(255, 0, 102, 0.5);
+        }
+        
+        /* Анимация открытия крышки */
+        .lid.open {
+            transform: rotateX(120deg) translateY(-50px);
+        }
+        
+        /* Сообщение внутри подарка */
+        .message {
+            position: absolute;
+            width: 180px;
+            height: 100px;
+            background: linear-gradient(135deg, #ffffff, #f0f8ff);
+            border-radius: 10px;
+            top: 120px;
+            left: 60px;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.3);
+            opacity: 0;
+            transform: translateY(20px) scale(0.8);
+            transition: all 1s ease 0.3s;
+            z-index: 1;
+        }
+        
+        .message.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        
+        /* Декоративные элементы */
+        .bow {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #ffcc00, #ffff66);
+            border-radius: 50%;
+            top: 10px;
+            left: 120px;
+            z-index: 3;
+        }
+        
+        .bow:before, .bow:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 40px;
+            background: linear-gradient(45deg, #ffcc00, #ffff66);
+            border-radius: 50%;
+        }
+        
+        .bow:before {
+            top: 15px;
+            left: -60px;
+            transform: rotate(-45deg);
+        }
+        
+        .bow:after {
+            top: 15px;
+            left: 40px;
+            transform: rotate(45deg);
+        }
+        
+        /* Анимация вспышки */
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px rgba(255, 255, 255, 0.3);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 255, 255, 0.6), 0 0 40px rgba(255, 51, 153, 0.5);
+            }
+        }
+        
+        /* Инструкция */
+        .instructions {
+            margin-top: 30px;
+            font-size: 1.1rem;
+            color: #a0d0ff;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 500px;
+        }
+        
+        /* Эффект снежного покрова на земле */
+        .snow-ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.1), transparent);
+            z-index: 1;
+        }
+        
+        /* Анимация пульсации подарка */
+        @keyframes pulse {
+            0% { box-shadow: 0 10px 30px rgba(255, 51, 102, 0.5); }
+            50% { box-shadow: 0 10px 40px rgba(255, 51, 102, 0.8); }
+            100% { box-shadow: 0 10px 30px rgba(255, 51, 102, 0.5); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .gift-container {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .gift-box, .lid, .ribbon {
+                transform: scale(0.8);
+            }
+            
+            .gift-box {
+                top: 40px;
+                left: 40px;
+            }
+            
+            .lid {
+                top: 20px;
+                left: 30px;
+            }
+            
+            .ribbon {
+                top: 100px;
+                left: 30px;
+            }
+            
+            .message {
+                left: 50px;
+            }
+            
+            .bow {
+                left: 105px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="snow-container"></div>
+    <div class="snow-ground"></div>
+    
+    <div class="content">
+        <h1><i class="fas fa-snowflake"></i> Волшебный снежный подарок <i class="fas fa-snowflake"></i></h1>
+        <p class="subtitle">Нажмите на подарок, чтобы открыть его и увидеть сюрприз!</p>
+        
+        <div class="gift-container" id="gift">
+            <div class="gift-box pulse">
+                <div class="ribbon"></div>
+                <div class="lid" id="lid"></div>
+                <div class="bow"></div>
+                <div class="message" id="message">пр, ты красиви</div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <p><i class="fas fa-mouse-pointer"></i> Нажмите на подарок, чтобы открыть его</p>
+            <p><i class="fas fa-redo"></i> Обновите страницу, чтобы сбросить анимацию</p>
+        </div>
+    </div>
+
+    <script>
+        // Создание снежинок
+        function createSnowflakes() {
+            const snowContainer = document.getElementById('snow-container');
+            const snowflakeCount = 150;
+            
+            for (let i = 0; i < snowflakeCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                
+                // Случайные размеры снежинок
+                const size = Math.random() * 5 + 2;
+                snowflake.style.width = `${size}px`;
+                snowflake.style.height = `${size}px`;
+                
+                // Случайная начальная позиция
+                snowflake.style.left = `${Math.random() * 100}vw`;
+                snowflake.style.top = `${Math.random() * -20}px`;
+                
+                // Случайная прозрачность
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                
+                // Случайная скорость падения
+                const fallDuration = Math.random() * 10 + 10;
+                const fallDelay = Math.random() * 5;
+                const swayAmplitude = Math.random() * 50 + 20;
+                const swayDuration = Math.random() * 5 + 5;
+                
+                snowflake.style.animation = `
+                    fall ${fallDuration}s linear ${fallDelay}s infinite,
+                    sway ${swayDuration}s ease-in-out ${fallDelay}s infinite alternate
+                `;
+                
+                // Добавляем стили для анимаций
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    @keyframes fall {
+                        to {
+                            transform: translateY(100vh) translateX(${Math.random() * 100 - 50}px);
+                        }
+                    }
+                    
+                    @keyframes sway {
+                        0% {
+                            transform: translateX(0);
+                        }
+                        100% {
+                            transform: translateX(${swayAmplitude}px);
+                        }
+                    }
+                `;
+                
+                document.head.appendChild(style);
+                snowContainer.appendChild(snowflake);
+            }
+        }
+        
+        // Анимация открытия подарка
+        function openGift() {
+            const lid = document.getElementById('lid');
+            const message = document.getElementById('message');
+            const giftBox = document.querySelector('.gift-box');
+            const giftContainer = document.getElementById('gift');
+            
+            // Отключаем пульсацию
+            giftBox.classList.remove('pulse');
+            
+            // Открываем крышку
+            lid.classList.add('open');
+            
+            // Показываем сообщение с задержкой
+            setTimeout(() => {
+                message.classList.add('show');
+            }, 500);
+            
+            // Добавляем эффект разлетающихся конфетти
+            createConfetti();
+            
+            // Добавляем мерцание подарку
+            giftBox.style.animation = "glow 2s ease-in-out infinite alternate";
+            
+            // Меняем курсор после открытия
+            giftContainer.style.cursor = "default";
+            
+            // Убираем обработчик клика после открытия
+            giftContainer.removeEventListener('click', openGift);
+        }
+        
+        // Создание конфетти при открытии подарка
+        function createConfetti() {
+            const colors = ['#ff3366', '#ffcc00', '#33ccff', '#99ff66', '#ff66cc'];
+            const snowContainer = document.getElementById('snow-container');
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('snowflake');
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Размер конфетти
+                const size = Math.random() * 10 + 5;
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                confetti.style.borderRadius = '0';
+                
+                // Начальная позиция - из подарка
+                confetti.style.left = `calc(50% + ${Math.random() * 100 - 50}px)`;
+                confetti.style.top = `calc(50% + ${Math.random() * 50 - 25}px)`;
+                
+                // Анимация разлета
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 300 + 100;
+                const x = Math.cos(angle) * distance;
+                const y = Math.sin(angle) * distance;
+                
+                const duration = Math.random() * 1 + 1;
+                const delay = Math.random() * 0.5;
+                
+                confetti.style.animation = `
+                    confetti-fall ${duration}s ease-out ${delay}s forwards
+                `;
+                
+                // Добавляем анимацию
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    @keyframes confetti-fall {
+                        0% {
+                            transform: translate(0, 0) rotate(0deg);
+                            opacity: 1;
+                        }
+                        100% {
+                            transform: translate(${x}px, ${y}px) rotate(${Math.random() * 360}deg);
+                            opacity: 0;
+                        }
+                    }
+                `;
+                
+                document.head.appendChild(style);
+                snowContainer.appendChild(confetti);
+                
+                // Удаляем конфетти после анимации
+                setTimeout(() => {
+                    confetti.remove();
+                    style.remove();
+                }, (duration + delay) * 1000);
+            }
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            // Создаем снег
+            createSnowflakes();
+            
+            // Добавляем обработчик клика на подарок
+            const giftContainer = document.getElementById('gift');
+            giftContainer.addEventListener('click', openGift);
+            
+            // Добавляем анимацию мигания инструкции
+            const instructions = document.querySelector('.instructions');
+            setInterval(() => {
+                instructions.style.opacity = instructions.style.opacity === '0.8' ? '1' : '0.8';
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
